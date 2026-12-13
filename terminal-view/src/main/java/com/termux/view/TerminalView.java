@@ -780,7 +780,6 @@ public final class TerminalView extends View {
         } else if (event.isSystem() && (!mClient.shouldBackButtonBeMappedToEscape() || keyCode != KeyEvent.KEYCODE_BACK)) {
             return super.onKeyDown(keyCode, event);
         } else if (event.getAction() == KeyEvent.ACTION_MULTIPLE && keyCode == KeyEvent.KEYCODE_UNKNOWN) {
-            scrollToBottomOnInput();
             mTermSession.write(event.getCharacters());
             return true;
         } else if (keyCode == KeyEvent.KEYCODE_LANGUAGE_SWITCH) {
@@ -905,16 +904,7 @@ public final class TerminalView extends View {
             }
 
             // If left alt, send escape before the code point to make e.g. Alt+B and Alt+F work in readline:
-            scrollToBottomOnInput();
             mTermSession.writeCodePoint(altDown, codePoint);
-        }
-    }
-
-    private void scrollToBottomOnInput() {
-        if (mEmulator != null && !mEmulator.isAutoScrollDisabled() && mTopRow != 0) {
-            if (mTopRow < -3) awakenScrollBars();
-            setTopRow(0);
-            invalidate();
         }
     }
 
@@ -930,7 +920,6 @@ public final class TerminalView extends View {
         TerminalEmulator term = mTermSession.getEmulator();
         String code = KeyHandler.getCode(keyCode, keyMod, term.isCursorKeysApplicationMode(), term.isKeypadApplicationMode());
         if (code == null) return false;
-        scrollToBottomOnInput();
         mTermSession.write(code);
         return true;
     }
